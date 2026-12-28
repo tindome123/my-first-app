@@ -1,8 +1,7 @@
-
 import time
 import streamlit as st
 
-st.title("⏱️ เกมเติมศัพท์จับเวลา")
+st.title("เกมเติมศัพท์จับเวลา")
 
 words = [
     ("ข้อ 1: An a _ _ l e 🍎", "apple"),
