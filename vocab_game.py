@@ -1,65 +1,53 @@
+```python
 import time
 import streamlit as st
 
 st.title("⏱️ เกมเติมศัพท์จับเวลา")
 
-# 1. กำหนดค่าเริ่มต้นใน session_state ถ้ายังไม่มี
-if "ans1_val" not in st.session_state:
-    st.session_state.ans1_val = ""
-if "ans2_val" not in st.session_state:
-    st.session_state.ans2_val = ""
+words = [
+    ("ข้อ 1: An a _ _ l e 🍎", "apple"),
+    ("ข้อ 2: Cats love to eat f _ s h 🐟", "fish"),
+    ("ข้อ 3: G r e e n  A p p l e 🍏", "green apple"),
+    ("ข้อ 4: B a n a n a 🍌", "banana"),
+    ("ข้อ 5: O r a n g e 🍊", "orange"),
+    ("ข้อ 6: L e m o n 🍋", "lemon"),
+    ("ข้อ 7: G r a p e s 🍇", "grapes"),
+    ("ข้อ 8: S t r a w b e r r y 🍓", "strawberry"),
+    ("ข้อ 9: B l u e b e r r y 🫐", "blueberry"),
+    ("ข้อ 10: W a t e r m e l o n 🍉", "watermelon")
+]
 
+if "answers" not in st.session_state:
+    st.session_state.answers = [""] * 10
 
-
-# 📌 ฟังก์ชันเคลียร์ค่าเมื่อกดปุ่มเริ่มใหม่
 def reset_game():
-    st.session_state.ans1_val = ""  # เคลียร์ค่าช่องข้อ 1
-    st.session_state.ans2_val = ""  # เคลียร์ค่าช่องข้อ 2
-    st.session_state.start = time.time()  # เริ่มเวลาใหม่
-    st.session_state.is_ended = False  # ปิด Dialog
+    st.session_state.answers = [""] * 10
+    st.session_state.start = time.time()
+    st.session_state.is_ended = False
 
-
-# ----------------------------------------------------
-# 📌 ฟังก์ชัน MessageBox (Dialog)
-# ----------------------------------------------------
 @st.dialog("📊 สรุปผลการเล่นเกม")
-def show_result_dialog(ans1, ans2):
+def show_result():
     st.balloons()
     score = 0
 
-    u_ans1 = ans1.strip().lower()
-    u_ans2 = ans2.strip().lower()
+    for i, (question, correct) in enumerate(words):
+        answer = st.session_state.answers[i].strip().lower()
 
-    # ตรวจข้อ 1
-    if u_ans1 == "apple":
-        st.success("✅ ข้อ 1: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans1}')")
+        if answer == correct:
+            st.success(f"ข้อ {i+1}: ถูกต้อง ✅")
+            score += 1
+        else:
+            st.error(f"ข้อ {i+1}: คำตอบคือ {correct}")
 
-    # ตรวจข้อ 2
-    if u_ans2 == "fish":
-        st.success("✅ ข้อ 2: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans2}')")
+    st.info(f"🏆 คะแนนรวม: {score}/10")
 
-    # ✏️ [พื้นที่สำหรับนักเรียน]: เพิ่มตรวจข้อ 3, 4 ตรงนี้
-
-    st.info(f"🏆 ได้คะแนนรวม: {score} คะแนน")
-
-    if score == 2:
+    if score == 10:
         st.success("🎉 You win!")
     else:
-        st.error("💀 You lose!")
+        st.error("You lose!")
 
-
-# ----------------------------------------------------
-# 1. ปุ่มเริ่มเล่นเกม
-# ----------------------------------------------------
 st.button("🎮 เริ่มเล่นเกม", on_click=reset_game)
 
-# 2. แถบแสดงเวลานับถอยหลัง
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
     time_left = int(30 - (time.time() - st.session_state.start))
 
@@ -71,24 +59,13 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
 
 st.divider()
 
-# 3. ช่องรับคำตอบ (ใช้ value ผูกกับตัวแปรตรงๆ เพื่อสั่งเคลียร์ได้)
-ans1 = st.text_input(
-    "ข้อ 1: An `a _ _ l e` a day keeps the doctor away. 🍎",
-    value=st.session_state.ans1_val,
-)
-ans2 = st.text_input(
-    "ข้อ 2: Cats love to eat `f _ s h`. 🐟",
-    value=st.session_state.ans2_val,
-)
+for i, (question, correct) in enumerate(words):
+    st.session_state.answers[i] = st.text_input(
+        question,
+        value=st.session_state.answers[i],
+        key=f"answer_{i}"
+    )
 
-# อัปเดตค่าล่าสุดเข้าตัวแปร
-st.session_state.ans1_val = ans1
-st.session_state.ans2_val = ans2
-
-# ✏️ [พื้นที่สำหรับนักเรียน]: เพิ่มข้อ 3, 4 ตรงนี้
-
-
-# 4. ปุ่มส่งคำตอบ
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
     if st.button("📥 ส่งคำตอบ"):
         st.session_state.is_ended = True
@@ -97,11 +74,10 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
     time.sleep(1)
     st.rerun()
 
-# 5. แสดง Dialog ผลลัพธ์
 if st.session_state.get("is_ended", False):
-    show_result_dialog(ans1, ans2)
+    show_result()
 
 st.divider()
-st.write("นายติณห์  ปัญญาดี เลขที่ 15 ม.4/5")
-
+st.write("นายติณห์ ปัญญาดี เลขที่ 15 ม.4/5")
+```
 
