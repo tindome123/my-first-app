@@ -78,5 +78,5 @@ if st.session_state.get("is_ended", False):
 
 st.divider()
 st.write("นายติณห์ ปัญญาดี เลขที่ 15 ม.4/5")
-```
+
 
